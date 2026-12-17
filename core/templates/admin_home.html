@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}数据看板 · 网咖会员管理系统{% endblock %}
+{% block crumb %}数据看板{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat"><div class="num">{{ online }}</div><div class="label">当前在线（上机中）</div></div>
+    <div class="stat"><div class="num">{{ machine_used }} / {{ machine_count }}</div><div class="label">机位使用中 / 总数（上座率 {{ occupancy_rate }}%）</div></div>
+    <div class="stat"><div class="num">{{ queue_count }}</div><div class="label">排队人数</div></div>
+    <div class="stat"><div class="num">{{ member_count }}</div><div class="label">会员总数</div></div>
+    <div class="stat"><div class="num">¥ {{ consume_today }}</div><div class="label">今日营收</div></div>
+    <div class="stat"><div class="num">¥ {{ recharge_today }}</div><div class="label">今日充值</div></div>
+</div>
+
+<div class="chart-grid">
+    <div class="card">
+        <h2>近 7 日营收趋势</h2>
+        <div id="trend-chart" class="chart"></div>
+    </div>
+    <div class="card">
+        <h2>消费构成</h2>
+        <div id="pie-chart" class="chart"></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>快捷操作</h2>
+    <div class="form-row">
+        <a class="btn" href="{% url 'admin_members' %}">👥 会员管理 / 充值</a>
+        <a class="btn ghost" href="{% url 'admin_machines' %}">🖥️ 机位管理</a>
+        <a class="btn ghost" href="{% url 'admin_sessions' %}">🎮 上机管理</a>
+        <a class="btn ghost" href="{% url 'admin_queue' %}">⏳ 排队管理</a>
+        <a class="btn ghost" href="{% url 'admin_records' %}">🧾 流水查询</a>
+    </div>
+</div>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block script %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script>
+(function () {
+    const data = JSON.parse(document.getElementById('chart-data').textContent);
+
+    const trend = echarts.init(document.getElementById('trend-chart'));
+    trend.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['消费', '充值'] },
+        grid: { left: 48, right: 24, top: 44, bottom: 32 },
+        xAxis: { type: 'category', boundaryGap: false, data: data.days },
+        yAxis: { type: 'value', name: '元' },
+        series: [
+            { name: '消费', type: 'line', smooth: true, data: data.consume, areaStyle: { opacity: 0.15 } },
+            { name: '充值', type: 'line', smooth: true, data: data.recharge },
+        ],
+    });
+
+    const pie = echarts.init(document.getElementById('pie-chart'));
+    pie.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}：¥{c}（{d}%）' },
+        legend: { bottom: 0 },
+        series: [{
+            name: '消费构成',
+            type: 'pie',
+            radius: ['42%', '68%'],
+            center: ['50%', '44%'],
+            data: data.types.map((t, i) => ({ name: t, value: data.type_values[i] })),
+            label: { formatter: '{b}\n¥{c}' },
+            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.2)' } },
+        }],
+    });
+
+    window.addEventListener('resize', () => { trend.resize(); pie.resize(); });
+})();
+</script>
+{% endblock %}

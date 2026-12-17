@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}网咖会员管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">🎮 网咖会员系统</div>
+        <nav class="nav">
+            {% if request.session.role == 'admin' %}
+                <a href="{% url 'admin_home' %}" class="{% if request.resolver_match.url_name == 'admin_home' %}active{% endif %}">📊 数据看板</a>
+                <a href="{% url 'admin_members' %}" class="{% if request.resolver_match.url_name == 'admin_members' %}active{% endif %}">👥 会员管理</a>
+                <a href="{% url 'admin_machines' %}" class="{% if request.resolver_match.url_name == 'admin_machines' %}active{% endif %}">🖥️ 机位管理</a>
+                <a href="{% url 'admin_sessions' %}" class="{% if request.resolver_match.url_name == 'admin_sessions' %}active{% endif %}">🎮 上机管理</a>
+                <a href="{% url 'admin_queue' %}" class="{% if request.resolver_match.url_name == 'admin_queue' %}active{% endif %}">⏳ 排队管理</a>
+                <a href="{% url 'admin_products' %}" class="{% if request.resolver_match.url_name == 'admin_products' %}active{% endif %}">🛒 商品管理</a>
+                <a href="{% url 'admin_records' %}" class="{% if request.resolver_match.url_name == 'admin_records' %}active{% endif %}">🧾 流水查询</a>
+            {% else %}
+                <a href="{% url 'member_home' %}" class="{% if request.resolver_match.url_name == 'member_home' %}active{% endif %}">🏠 会员中心</a>
+                <a href="{% url 'member_machines' %}" class="{% if request.resolver_match.url_name == 'member_machines' %}active{% endif %}">🖥️ 机位总览</a>
+                <a href="{% url 'my_sessions' %}" class="{% if request.resolver_match.url_name == 'my_sessions' %}active{% endif %}">🎮 我的上机</a>
+                <a href="{% url 'member_mall' %}" class="{% if request.resolver_match.url_name == 'member_mall' %}active{% endif %}">🛒 商品商城</a>
+                <a href="{% url 'member_records' %}" class="{% if request.resolver_match.url_name == 'member_records' %}active{% endif %}">🧾 流水查询</a>
+                <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">👤 个人中心</a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <span class="crumb">{% block crumb %}{% endblock %}</span>
+            <div class="user">
+                <span class="uname">{{ request.session.username }}</span>
+                <span class="role-tag">{{ request.session.role|yesno:'管理员,会员' }}</span>
+                <a href="{% url 'logout' %}" class="logout">退出登录</a>
+            </div>
+        </header>
+        <main class="content">
+            {% if messages %}
+                {% for m in messages %}
+                    <div class="toast">{{ m }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% block script %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}会员中心 · 网咖会员管理系统{% endblock %}
+{% block crumb %}会员中心{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat"><div class="num">¥ {{ member.balance }}</div><div class="label">账户余额</div></div>
+    <div class="stat"><div class="num">{{ member.points }}</div><div class="label">可用积分</div></div>
+    <div class="stat">
+        <div class="num">
+            {% if active %}{{ active.machine.machine_no }}{% else %}—{% endif %}
+        </div>
+        <div class="label">当前上机机位</div>
+    </div>
+    <div class="stat">
+        <div class="num">{% if queuing %}{{ queuing.queue_no }} 号{% else %}—{% endif %}</div>
+        <div class="label">排队状态</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>快捷操作</h2>
+    <div class="form-row">
+        <a class="btn" href="{% url 'member_machines' %}">🖥️ 机位总览 / 上机</a>
+        <a class="btn ghost" href="{% url 'my_sessions' %}">🎮 我的上机记录</a>
+        <a class="btn ghost" href="{% url 'member_records' %}">🧾 流水查询</a>
+        <a class="btn ghost" href="{% url 'profile' %}">👤 个人中心</a>
+    </div>
+</div>
+
+{% if active %}
+<div class="card" style="border-left: 4px solid var(--accent);">
+    <h2>正在进行中的上机</h2>
+    <p>机位：<b>{{ active.machine.machine_no }}</b>（{{ active.machine.area }}，{{ active.machine.price_per_hour }} 元/时）</p>
+    <p>开始时间：{{ active.start_time|date:"Y-m-d H:i:s" }}</p>
+    <p>已累计扣费：¥ {{ active.charged_amount }}，剩余可上机约 {{ active.minutes_left }} 分钟</p>
+    {% if active.minutes_left < 10 %}
+    <div class="error" style="margin-top:12px;">⚠️ 余额不足 10 分钟，请尽快联系管理员充值。</div>
+    {% endif %}
+    <p style="margin-top:12px;"><a class="btn" href="{% url 'my_sessions' %}">去下机结算</a></p>
+</div>
+{% endif %}
+{% endblock %}

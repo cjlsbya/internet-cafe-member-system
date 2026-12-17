@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}排队管理 · 网咖会员管理系统{% endblock %}
+{% block crumb %}排队管理{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>当前排队队列</h2>
+    {% if queue %}
+    <table>
+        <thead><tr><th>排队号</th><th>会员</th><th>入队时间</th><th>操作</th></tr></thead>
+        <tbody>
+        {% for q in queue %}
+            <tr>
+                <td>{{ q.queue_no }} 号</td>
+                <td>{{ q.member.username }}（余额 ¥ {{ q.member.balance }}）</td>
+                <td>{{ q.joined_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="assign">
+                        <input type="hidden" name="queue_id" value="{{ q.id }}">
+                        <select name="machine_id">
+                            {% for m in machines %}<option value="{{ m.id }}">{{ m.machine_no }}（{{ m.area }}）</option>{% endfor %}
+                        </select>
+                        <button class="btn small" type="submit">手动指派</button>
+                    </form>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel">
+                        <input type="hidden" name="queue_id" value="{{ q.id }}">
+                        <button class="btn small danger" type="submit">取消</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<div class="empty">当前无排队</div>{% endif %}
+</div>
+{% endblock %}

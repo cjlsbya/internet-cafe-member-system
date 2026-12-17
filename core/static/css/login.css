@@ -1,0 +1,316 @@
+/* ============ 卡通角色登录页（扁平化风格，无渐变） ============ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #f1f3f6;
+    color: #1f2430;
+    height: 100vh;
+}
+
+/* ---------- 左右分栏 ---------- */
+.split {
+    display: flex;
+    height: 100vh;
+}
+
+/* 左侧：角色区域 */
+.left {
+    flex: 1;
+    background: #fff3e0;            /* 扁平暖色底，衬托亮色角色 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+.chars {
+    display: grid;
+    grid-template-columns: repeat(2, 150px);
+    gap: 34px 44px;
+}
+
+.char-wrap {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.char {
+    width: 130px;
+    height: 130px;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.char-body {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.3s ease;
+}
+
+/* 角色配色（扁平纯色） */
+.char-orange .body { fill: #f79e2c; }
+.char-purple .body { fill: #8e6ce0; }
+.char-black  .body { fill: #2b2b33; }
+.char-yellow .body { fill: #f6c94a; }
+
+/* 眼睛 */
+.e-white { fill: #ffffff; }
+.e-pupil { fill: #2b2b33; }
+.e-curve {
+    fill: none;
+    stroke: #2b2b33;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.char-black .e-curve { stroke: #f5f5f5; }
+
+.eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s ease;
+}
+.eye-sad {
+    transform: scaleY(0.55);
+}
+.e-pupil {
+    transition: transform 0.15s ease-out;
+}
+
+/* 嘴巴 */
+.mouth {
+    fill: none;
+    stroke: #2b2b33;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.char-black .mouth { stroke: #f5f5f5; }
+
+/* 音乐音符 */
+.note {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    font-size: 26px;
+    color: #f79e2c;
+    pointer-events: none;
+    animation: floatNote 1.5s ease-out forwards;
+}
+@keyframes floatNote {
+    0%   { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+    25%  { opacity: 1; }
+    100% { transform: translate(-50%, -60px) scale(1.2); opacity: 0; }
+}
+
+/* 角色动效 */
+.char.lean   { transform: translateX(8px) scale(1.04); }
+.char.shake  { animation: shake 0.55s ease-in-out; }
+.char.bounce { animation: bounce 0.6s cubic-bezier(0.28, 0.84, 0.42, 1); }
+
+@keyframes shake {
+    0%, 100% { transform: rotate(0deg) translateX(0); }
+    20%      { transform: rotate(-6deg) translateX(-3px); }
+    40%      { transform: rotate(6deg) translateX(3px); }
+    60%      { transform: rotate(-4deg) translateX(-2px); }
+    80%      { transform: rotate(4deg) translateX(2px); }
+}
+@keyframes bounce {
+    0%   { transform: translateY(0); }
+    35%  { transform: translateY(-16px); }
+    60%  { transform: translateY(2px); }
+    80%  { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+}
+
+.hint {
+    margin-top: 40px;
+    color: #b48a5a;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+/* ---------- 右侧：表单区域 ---------- */
+.right {
+    width: 460px;
+    background: #f1f3f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.card {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 42px 38px;
+    box-shadow: 0 2px 10px rgba(31, 36, 48, 0.05);
+}
+
+.card-title {
+    font-size: 26px;
+    font-weight: 700;
+}
+.card-subtitle {
+    color: #8a90a0;
+    font-size: 14px;
+    margin: 8px 0 26px;
+}
+
+/* 提示条 */
+.notice {
+    background: #e7f9ef;
+    color: #1a9c5b;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+.error {
+    background: #fdecec;
+    color: #d64545;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+/* 输入框 */
+.field {
+    position: relative;
+    display: block;
+    margin-bottom: 18px;
+}
+.field-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aab0c0;
+    display: flex;
+    pointer-events: none;
+}
+.field input {
+    width: 100%;
+    padding: 14px 46px 14px 44px;
+    background: #f5f6f9;
+    border: 1px solid #e6e8ef;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #1f2430;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.field input::placeholder {
+    color: #b6bccb;
+}
+.field input:focus {
+    border-color: #f79e2c;
+    background: #ffffff;
+}
+
+/* 显示密码眼睛按钮 */
+.eye-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #aab0c0;
+    padding: 4px;
+    display: flex;
+    transition: color 0.2s;
+}
+.eye-toggle:hover { color: #5a6172; }
+.eye-toggle .eye-closed-ico { display: none; }
+.eye-toggle.active { color: #f79e2c; }
+.eye-toggle.active .eye-open-ico { display: none; }
+.eye-toggle.active .eye-closed-ico { display: block; }
+
+/* 记住 + 忘记密码 */
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 2px 0 22px;
+}
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #5a6172;
+    cursor: pointer;
+    user-select: none;
+}
+.remember input {
+    width: 16px;
+    height: 16px;
+    accent-color: #f79e2c;
+    cursor: pointer;
+}
+.forgot {
+    font-size: 14px;
+    color: #f79e2c;
+    text-decoration: none;
+}
+.forgot:hover { text-decoration: underline; }
+
+/* 登录按钮 */
+.btn-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #f79e2c;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+.btn-submit:hover { background: #e8891a; }
+.btn-submit:active { transform: translateY(1px); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* 底部切换 */
+.switch {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: #8a90a0;
+}
+.switch a {
+    color: #f79e2c;
+    text-decoration: none;
+    font-weight: 600;
+}
+.switch a:hover { text-decoration: underline; }
+
+/* 响应式：窄屏上下堆叠 */
+@media (max-width: 860px) {
+    .split { flex-direction: column; height: auto; }
+    .left { min-height: 46vh; }
+    .right { width: 100%; }
+    .chars { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .char { width: 90px; height: 90px; }
+    .char-wrap { width: 100px; height: 100px; }
+}

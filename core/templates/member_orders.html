@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}我的订单 · 网咖会员管理系统{% endblock %}
+{% block crumb %}我的订单{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>订单记录</h2>
+    {% if orders %}
+    <table>
+        <thead><tr><th>时间</th><th>商品</th><th>数量</th><th>支付方式</th><th>金额 / 积分</th></tr></thead>
+        <tbody>
+        {% for o in orders %}
+            <tr>
+                <td>{{ o.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ o.product.name }}</td>
+                <td>{{ o.quantity }}</td>
+                <td>{{ o.pay_type }}</td>
+                <td>{% if o.pay_type == '余额' %}¥ {{ o.amount }}{% else %}{{ o.points_cost }} 积分{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">暂无订单</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p><a class="btn ghost" href="{% url 'member_mall' %}">← 返回商品商城</a></p>
+</div>
+{% endblock %}

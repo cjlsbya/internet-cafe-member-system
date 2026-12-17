@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 网咖会员管理系统</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+<div class="split">
+    <!-- 左侧：卡通角色 -->
+    <section class="left">
+        {% include '_characters.html' %}
+        <p class="hint">👆 单击角色唱歌 · 双击一起唱</p>
+    </section>
+
+    <!-- 右侧：登录表单 -->
+    <section class="right">
+        <div class="card">
+            <h1 class="card-title">欢迎回来</h1>
+            <p class="card-subtitle">请填写你的账号信息</p>
+
+            {% if messages %}
+                {% for m in messages %}
+                    <div class="notice">{{ m }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div id="error-box" class="error" hidden></div>
+
+            <form id="login-form" method="post" action="{% url 'login_api' %}">
+                {% csrf_token %}
+
+                <label class="field">
+                    <span class="field-icon">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <input type="text" id="username" name="username" placeholder="账号" value="{{ username }}" autocomplete="username" required>
+                </label>
+
+                <label class="field">
+                    <span class="field-icon">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <input type="password" id="password" name="password" placeholder="密码" autocomplete="current-password" required>
+                    <button type="button" id="toggle-password" class="eye-toggle" aria-label="显示密码">
+                        <svg class="ico-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="ico-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                </label>
+
+                <div class="row">
+                    <label class="remember">
+                        <input type="checkbox" name="remember" value="1">
+                        <span>30天内保持登录</span>
+                    </label>
+                    <a href="#" id="forgot" class="forgot">忘记密码？</a>
+                </div>
+
+                <button type="submit" id="login-btn" class="btn-submit">登 录</button>
+            </form>
+
+            <p class="switch">还没有账号？<a href="{% url 'register' %}">立即注册</a></p>
+        </div>
+    </section>
+</div>
+
+<script src="{% static 'js/login.js' %}"></script>
+</body>
+</html>

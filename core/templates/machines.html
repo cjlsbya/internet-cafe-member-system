@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}机位总览 · 网咖会员管理系统{% endblock %}
+{% block crumb %}机位总览{% endblock %}
+
+{% block content %}
+<form style="display:none">{% csrf_token %}</form>
+
+<div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <h2 style="margin:0;">机位状态总览</h2>
+        <div class="form-row" style="margin:0;">
+            <span id="queue-info" style="color:#8a90a0; font-size:14px;"></span>
+            <button class="btn" id="btn-queue">排队上机</button>
+            <button class="btn ghost" id="btn-cancel" style="display:none;">取消排队</button>
+        </div>
+    </div>
+    <p style="color:#8a90a0; font-size:12px; margin-top:8px;">空闲机位可直接上机，无空位时排队候补，轮到自动分配（每 4 秒自动刷新）。</p>
+</div>
+
+<div id="grid" class="machine-grid"></div>
+
+<script>
+(function () {
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const grid = document.getElementById('grid');
+    const queueInfo = document.getElementById('queue-info');
+    const btnQueue = document.getElementById('btn-queue');
+    const btnCancel = document.getElementById('btn-cancel');
+
+    function post(url, data) {
+        const fd = new FormData();
+        Object.keys(data || {}).forEach(k => fd.append(k, data[k]));
+        return fetch(url, {
+            method: 'POST', body: fd,
+            headers: { 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+        }).then(r => r.json());
+    }
+
+    function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'error';
+        el.textContent = msg;
+        grid.before(el);
+        setTimeout(() => el.remove(), 2500);
+    }
+
+    function render(res) {
+        if (res.queue_no) {
+            queueInfo.textContent = '你的排队号：' + res.queue_no + ' 号（当前排队 ' + res.queue_count + ' 人）';
+            btnQueue.style.display = 'none';
+            btnCancel.style.display = 'inline-block';
+        } else {
+            queueInfo.textContent = res.queue_count > 0 ? '当前排队 ' + res.queue_count + ' 人' : '暂无排队';
+            btnQueue.style.display = 'inline-block';
+            btnCancel.style.display = 'none';
+        }
+
+        grid.innerHTML = '';
+        res.machines.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'machine';
+            const badge = m.status === 0 ? '<span class="badge idle">空闲</span>'
+                        : m.status === 1 ? '<span class="badge used">使用中</span>'
+                        : '<span class="badge maintain">维护</span>';
+            let action = '';
+            if (m.status === 0) {
+                action = '<button class="btn small" data-id="' + m.id + '">上机</button>';
+            }
+            div.innerHTML = '<div class="no">' + m.machine_no + '</div>'
+                + '<div class="area">' + m.area + '</div>'
+                + '<div class="price">¥ ' + m.price_per_hour + ' /时</div>'
+                + '<div style="margin-top:10px;">' + badge + '</div>'
+                + (action ? '<div style="margin-top:10px;">' + action + '</div>' : '');
+            grid.appendChild(div);
+        });
+
+        grid.querySelectorAll('button[data-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                post('{% url "session_start" %}', { machine_id: btn.dataset.id }).then(r => {
+                    r.ok ? refresh() : toast(r.error || '操作失败');
+                });
+            });
+        });
+    }
+
+    function refresh() {
+        fetch('{% url "machines_status" %}').then(r => r.json()).then(render);
+    }
+
+    btnQueue.addEventListener('click', () => {
+        post('{% url "queue_join" %}', {}).then(r => {
+            r.ok ? refresh() : toast(r.error || '排队失败');
+        });
+    });
+    btnCancel.addEventListener('click', () => {
+        post('{% url "queue_cancel" %}', {}).then(r => {
+            r.ok ? refresh() : toast(r.error || '取消失败');
+        });
+    });
+
+    refresh();
+    setInterval(refresh, 4000);
+})();
+</script>
+{% endblock %}

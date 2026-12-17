@@ -1,0 +1,174 @@
+/* ============ 系统业务页面（扁平化，与登录页一致） ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #f1f3f6;
+    color: #1f2430;
+}
+
+:root {
+    --accent: #f79e2c;
+    --accent-dark: #e8891a;
+    --ink: #1f2430;
+    --muted: #8a90a0;
+    --border: #e6e8ef;
+}
+
+/* ---------- 布局 ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 220px;
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+.brand {
+    padding: 22px 20px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+}
+.nav { display: flex; flex-direction: column; padding: 12px 10px; gap: 4px; }
+.nav a {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: #4a5160;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+}
+.nav a:hover { background: #f7f8fa; color: var(--ink); }
+.nav a.active {
+    background: #fff4e5;
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+    height: 60px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+}
+.crumb { font-size: 15px; font-weight: 600; color: var(--ink); }
+.user { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.uname { color: var(--ink); font-weight: 600; }
+.role-tag {
+    background: #fff4e5; color: var(--accent-dark);
+    padding: 3px 10px; border-radius: 20px; font-size: 12px;
+}
+.logout {
+    color: var(--muted); text-decoration: none;
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px;
+}
+.logout:hover { color: #d64545; border-color: #f0b4b4; }
+
+.content { padding: 26px; flex: 1; }
+
+.toast {
+    background: #e7f9ef; color: #1a9c5b;
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px;
+}
+
+/* ---------- 通用卡片 ---------- */
+.card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(31, 36, 48, 0.04);
+    margin-bottom: 20px;
+}
+.card h2 { font-size: 18px; margin-bottom: 16px; }
+
+/* 统计卡片 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.stat {
+    background: #fff; border-radius: 14px; padding: 22px;
+    box-shadow: 0 2px 8px rgba(31, 36, 48, 0.04);
+}
+.stat .num { font-size: 28px; font-weight: 800; color: var(--accent-dark); }
+.stat .label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* ---------- 机位网格 ---------- */
+.machine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.machine {
+    border-radius: 14px; padding: 18px; text-align: center;
+    border: 1px solid var(--border); background: #fff;
+}
+.machine .no { font-size: 18px; font-weight: 700; }
+.machine .area { font-size: 12px; color: var(--muted); margin: 4px 0 10px; }
+.machine .price { font-size: 13px; color: var(--ink); }
+.badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge.idle { background: #e7f9ef; color: #1a9c5b; }
+.badge.used { background: #fff4e5; color: #e8891a; }
+.badge.maintain { background: #eef0f4; color: #7a8090; }
+
+/* ---------- 商品商城 ---------- */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.product {
+    border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    background: #fff; display: flex; flex-direction: column;
+}
+.product .p-name { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.product .p-price { font-size: 14px; color: var(--ink); }
+.product .p-points { font-size: 13px; color: var(--muted); margin: 4px 0; }
+.product .p-stock { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.product .p-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 数据看板图表 ---------- */
+.chart-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+.chart { width: 100%; height: 320px; }
+@media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+/* ---------- 表格 ---------- */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 14px; text-align: left; font-size: 14px; border-bottom: 1px solid #f0f1f5; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+tr:hover td { background: #fafbfc; }
+
+/* ---------- 按钮 / 表单 ---------- */
+.btn {
+    display: inline-block; border: none; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    padding: 10px 18px; font-size: 14px; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: background 0.2s;
+}
+.btn:hover { background: var(--accent-dark); }
+.btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+.btn.ghost:hover { background: #f7f8fa; }
+.btn.danger { background: #fff; color: #d64545; border: 1px solid #f0b4b4; }
+.btn.danger:hover { background: #fdecec; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+input, select {
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    font-size: 14px; background: #f5f6f9; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); background: #fff; }
+
+.form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+
+.error {
+    background: #fdecec; color: #d64545;
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 14px;
+}
+
+.empty { text-align: center; color: var(--muted); padding: 30px; font-size: 14px; }
+
+@media (max-width: 800px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+    .nav { flex-direction: row; }
+    .brand { border-bottom: none; }
+}

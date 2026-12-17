@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}流水查询 · 网咖会员管理系统{% endblock %}
+{% block crumb %}流水查询{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>充值流水</h2>
+    {% if recharges %}
+    <table>
+        <thead><tr><th>时间</th><th>会员</th><th>金额</th><th>赠送积分</th><th>操作员</th></tr></thead>
+        <tbody>
+        {% for r in recharges %}
+            <tr>
+                <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ r.member.username }}</td>
+                <td>+ ¥ {{ r.amount }}</td>
+                <td>+ {{ r.points_earned }}</td>
+                <td>{{ r.operator.username }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<div class="empty">暂无充值记录</div>{% endif %}
+</div>
+
+<div class="card">
+    <h2>消费流水</h2>
+    {% if consumes %}
+    <table>
+        <thead><tr><th>时间</th><th>会员</th><th>类型</th><th>金额</th></tr></thead>
+        <tbody>
+        {% for c in consumes %}
+            <tr>
+                <td>{{ c.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ c.member.username }}</td>
+                <td>{{ c.type }}</td>
+                <td>- ¥ {{ c.amount }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<div class="empty">暂无消费记录</div>{% endif %}
+</div>
+{% endblock %}

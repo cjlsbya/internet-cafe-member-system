@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}会员管理 · 网咖会员管理系统{% endblock %}
+{% block crumb %}会员管理{% endblock %}
+
+{% block content %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="card">
+    <h2>开卡（新增会员）</h2>
+    <form method="post" class="form-row">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="username" placeholder="账号" required>
+        <input type="text" name="real_name" placeholder="姓名">
+        <input type="text" name="phone" placeholder="手机号">
+        <input type="password" name="password" placeholder="初始密码" required>
+        <button class="btn" type="submit">开卡</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>会员列表</h2>
+    <table>
+        <thead><tr><th>账号</th><th>姓名</th><th>手机号</th><th>余额</th><th>积分</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+        {% for m in members %}
+            <tr>
+                <td>{{ m.username }}</td>
+                <td>{{ m.real_name|default:'—' }}</td>
+                <td>{{ m.phone|default:'—' }}</td>
+                <td>¥ {{ m.balance }}</td>
+                <td>{{ m.points }}</td>
+                <td>{% if m.status == 1 %}<span class="badge idle">正常</span>{% else %}<span class="badge maintain">已冻结</span>{% endif %}</td>
+                <td>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_freeze">
+                        <input type="hidden" name="member_id" value="{{ m.id }}">
+                        <button class="btn small {% if m.status == 1 %}danger{% else %}ghost{% endif %}" type="submit">
+                            {% if m.status == 1 %}冻结{% else %}解冻{% endif %}
+                        </button>
+                    </form>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="recharge">
+                        <input type="hidden" name="member_id" value="{{ m.id }}">
+                        <input type="number" name="amount" placeholder="金额" min="1" step="0.01" style="width:90px; padding:6px 8px;">
+                        <button class="btn small" type="submit">充值</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="empty">暂无会员</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
